@@ -1,6 +1,67 @@
-@TaskManagerApi_HostAddress = http://localhost:5114
+@host = http://localhost:5114
+@json = application/json
 
-GET {{TaskManagerApi_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. Create category (expect 201)
+POST {{host}}/api/categories
+Content-Type: {{json}}
 
-###
+{ "name": "Work" }
+
+### 2. Get my categories (expect 200)
+GET {{host}}/api/categories
+
+### 3. Duplicate category name (expect 400)
+POST {{host}}/api/categories
+Content-Type: {{json}}
+
+{ "name": "Work" }
+
+### 4. Create task (expect 201)
+POST {{host}}/api/tasks
+Content-Type: {{json}}
+
+{
+  "title": "Finish assignment",
+  "description": "Day 2-3 CRUD",
+  "status": "Todo",
+  "priority": "High",
+  "dueDate": "2026-12-31T00:00:00",
+  "categoryId": 2
+}
+
+### 5. Get my tasks (expect 200, includes categoryName)
+GET {{host}}/api/tasks
+
+### 6. Update task (expect 200)
+PUT {{host}}/api/tasks/2
+Content-Type: {{json}}
+
+{
+  "title": "Finish assignment (updated)",
+  "description": "Updated",
+  "status": "InProgress",
+  "priority": "High",
+  "dueDate": "2026-12-31T00:00:00",
+  "categoryId": 2
+}
+
+### 7. Task of another user (expect 403)
+GET {{host}}/api/tasks/1
+
+### 8. Task that does not exist (expect 404)
+GET {{host}}/api/tasks/9999
+
+### 9. Task with a category of another user (expect 403)
+POST {{host}}/api/tasks
+Content-Type: {{json}}
+
+{ "title": "Hack", "categoryId": 1 }
+
+### 10. Delete category that has tasks (expect 400)
+DELETE {{host}}/api/categories/2
+
+### 11. Delete task (expect 204)
+DELETE {{host}}/api/tasks/2
+
+### 12. Delete category now (expect 204)
+DELETE {{host}}/api/categories/2
