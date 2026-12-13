@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TaskManagerApi.DTOs.Requests;
 using TaskManagerApi.DTOs.Responses;
 using TaskManagerApi.Services;
 
 namespace TaskManagerApi.Controllers;
 
+[Authorize]
 [Route("api/[controller]")]
 public class TasksController : ApiControllerBase
 {

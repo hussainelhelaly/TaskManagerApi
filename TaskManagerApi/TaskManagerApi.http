@@ -1,67 +1,99 @@
-@host = http://localhost:5114
+@host = https://localhost:7199
 @json = application/json
+@tokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjMiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWhtZWQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJhaG1lZEB0ZXN0LmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJleHAiOjE3OTcxNzk1NTcsImlzcyI6IlRhc2tNYW5hZ2VyQXBpIiwiYXVkIjoiVGFza01hbmFnZXJBcGlVc2VycyJ9.ovh5v2I1qXnLS1e60hMQ79MEE_vhrYVluMTIOiVeQ_8
+@tokenB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic2FyYSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6InNhcmFAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJVc2VyIiwiZXhwIjoxNzk3MTgwNTE0LCJpc3MiOiJUYXNrTWFuYWdlckFwaSIsImF1ZCI6IlRhc2tNYW5hZ2VyQXBpVXNlcnMifQ.L5qlE5WwACc2l_E5Wqi1CY1n0H3dw0LPDdaRwe-IRXE
 
-### 1. Create category (expect 201)
-POST {{host}}/api/categories
+### 1. Register A (expect 201)
+POST {{host}}/api/auth/register
 Content-Type: {{json}}
 
-{ "name": "Work" }
+{ "username": "ahmed", "email": "ahmed@test.com", "password": "Pass@1234" }
 
-### 2. Get my categories (expect 200)
-GET {{host}}/api/categories
-
-### 3. Duplicate category name (expect 400)
-POST {{host}}/api/categories
+### 2. Register A again (expect 400)
+POST {{host}}/api/auth/register
 Content-Type: {{json}}
 
-{ "name": "Work" }
+{ "username": "ahmed", "email": "ahmed@test.com", "password": "Pass@1234" }
 
-### 4. Create task (expect 201)
-POST {{host}}/api/tasks
+### 3. Register B (expect 201)
+POST {{host}}/api/auth/register
 Content-Type: {{json}}
 
-{
-  "title": "Finish assignment",
-  "description": "Day 2-3 CRUD",
-  "status": "Todo",
-  "priority": "High",
-  "dueDate": "2026-12-31T00:00:00",
-  "categoryId": 2
-}
+{ "username": "sara", "email": "sara@test.com", "password": "Pass@1234" }
 
-### 5. Get my tasks (expect 200, includes categoryName)
+### 4. Login A with wrong password (expect 401)
+POST {{host}}/api/auth/login
+Content-Type: {{json}}
+
+{ "email": "ahmed@test.com", "password": "wrong" }
+
+### 5. Login A (expect 200 + token) -> copy token to @tokenA
+POST {{host}}/api/auth/login
+Content-Type: {{json}}
+
+{ "email": "ahmed@test.com", "password": "Pass@1234" }
+
+### 6. Login B (expect 200 + token) -> copy token to @tokenB
+POST {{host}}/api/auth/login
+Content-Type: {{json}}
+
+{ "email": "sara@test.com", "password": "Pass@1234" }
+
+### 7. No token (expect 401)
 GET {{host}}/api/tasks
 
-### 6. Update task (expect 200)
-PUT {{host}}/api/tasks/2
+### 8. Invalid token (expect 401)
+GET {{host}}/api/tasks
+Authorization: Bearer abc.def.ghi
+
+### 9. A creates category (expect 201) -> note the id
+POST {{host}}/api/categories
 Content-Type: {{json}}
+Authorization: Bearer {{tokenA}}
 
-{
-  "title": "Finish assignment (updated)",
-  "description": "Updated",
-  "status": "InProgress",
-  "priority": "High",
-  "dueDate": "2026-12-31T00:00:00",
-  "categoryId": 2
-}
+{ "name": "Work" }
 
-### 7. Task of another user (expect 403)
-GET {{host}}/api/tasks/1
-
-### 8. Task that does not exist (expect 404)
-GET {{host}}/api/tasks/9999
-
-### 9. Task with a category of another user (expect 403)
+### 10. A creates task (expect 201) -> note the id; set categoryId from step 9
 POST {{host}}/api/tasks
 Content-Type: {{json}}
+Authorization: Bearer {{tokenA}}
 
-{ "title": "Hack", "categoryId": 1 }
+{ "title": "A's task", "categoryId": 3 }
 
-### 10. Delete category that has tasks (expect 400)
-DELETE {{host}}/api/categories/2
+### 11. A gets own tasks (expect 200, 1 task)
+GET {{host}}/api/tasks
+Authorization: Bearer {{tokenA}}
 
-### 11. Delete task (expect 204)
-DELETE {{host}}/api/tasks/2
+### 12. B gets own tasks (expect 200, empty list)
+GET {{host}}/api/tasks
+Authorization: Bearer {{tokenB}}
 
-### 12. Delete category now (expect 204)
-DELETE {{host}}/api/categories/2
+### 13. B reads A's task (expect 403) -> use A's task id
+GET {{host}}/api/tasks/3
+Authorization: Bearer {{tokenB}}
+
+### 14. B updates A's task (expect 403)
+PUT {{host}}/api/tasks/3
+Content-Type: {{json}}
+Authorization: Bearer {{tokenB}}
+
+{ "title": "hacked", "status": "Done", "priority": "High", "categoryId": 3 }
+
+### 15. B deletes A's task (expect 403)
+DELETE {{host}}/api/tasks/3
+Authorization: Bearer {{tokenB}}
+
+### 16. B creates task in A's category (expect 403)
+POST {{host}}/api/tasks
+Content-Type: {{json}}
+Authorization: Bearer {{tokenB}}
+
+{ "title": "sneaky", "categoryId": 3 }
+
+### 17. Task that does not exist (expect 404)
+GET {{host}}/api/tasks/9999
+Authorization: Bearer {{tokenA}}
+
+### 18. A deletes own task (expect 204)
+DELETE {{host}}/api/tasks/3
+Authorization: Bearer {{tokenA}}
