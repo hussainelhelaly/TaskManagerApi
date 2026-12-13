@@ -1,7 +1,8 @@
-@host = https://localhost:7199
+﻿@host = https://localhost:7199
 @json = application/json
-@tokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjMiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWhtZWQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJhaG1lZEB0ZXN0LmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJleHAiOjE3OTcxNzk1NTcsImlzcyI6IlRhc2tNYW5hZ2VyQXBpIiwiYXVkIjoiVGFza01hbmFnZXJBcGlVc2VycyJ9.ovh5v2I1qXnLS1e60hMQ79MEE_vhrYVluMTIOiVeQ_8
-@tokenB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic2FyYSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6InNhcmFAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJVc2VyIiwiZXhwIjoxNzk3MTgwNTE0LCJpc3MiOiJUYXNrTWFuYWdlckFwaSIsImF1ZCI6IlRhc2tNYW5hZ2VyQXBpVXNlcnMifQ.L5qlE5WwACc2l_E5Wqi1CY1n0H3dw0LPDdaRwe-IRXE
+@tokenA = PASTE_TOKEN_A_HERE
+@tokenB = PASTE_TOKEN_B_HERE
+@tokenAdmin = PASTE_ADMIN_TOKEN_HERE
 
 ### 1. Register A (expect 201)
 POST {{host}}/api/auth/register
@@ -97,3 +98,26 @@ Authorization: Bearer {{tokenA}}
 ### 18. A deletes own task (expect 204)
 DELETE {{host}}/api/tasks/3
 Authorization: Bearer {{tokenA}}
+
+### Register admin
+POST {{host}}/api/auth/register
+Content-Type: {{json}}
+
+{ "username": "admin", "email": "admin@test.com", "password": "Admin@1234" }
+
+### 19. Login admin (expect 200) -> copy token to @tokenAdmin
+POST {{host}}/api/auth/login
+Content-Type: {{json}}
+
+{ "email": "admin@test.com", "password": "Admin@1234" }
+
+### 20. Admin lists users (expect 200)
+GET {{host}}/api/admin/users
+Authorization: Bearer {{tokenAdmin}}
+
+### 21. Normal user lists users (expect 403)
+GET {{host}}/api/admin/users
+Authorization: Bearer {{tokenA}}
+
+### 22. No token (expect 401)
+GET {{host}}/api/admin/users
