@@ -5,7 +5,8 @@ public enum ResultStatus
     Success,
     NotFound,
     Forbidden,
-    BadRequest
+    BadRequest,
+    Unauthorized
 }
 
 public class ServiceResult
