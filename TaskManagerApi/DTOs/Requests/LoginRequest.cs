@@ -1,7 +1,12 @@
-﻿namespace TaskManagerApi.DTOs.Requests;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TaskManagerApi.DTOs.Requests;
 
 public class LoginRequest
 {
+    [Required, EmailAddress]
     public string Email { get; set; } = string.Empty;
+
+    [Required]
     public string Password { get; set; } = string.Empty;
 }
