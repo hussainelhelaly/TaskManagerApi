@@ -121,3 +121,79 @@ Authorization: Bearer {{tokenA}}
 
 ### 22. No token (expect 401)
 GET {{host}}/api/admin/users
+
+### 23. Register with short password (expect 400)
+POST {{host}}/api/auth/register
+Content-Type: {{json}}
+
+{ "username": "x", "email": "not-an-email", "password": "123" }
+
+### 24. Create category with empty name (expect 400)
+POST {{host}}/api/categories
+Content-Type: {{json}}
+Authorization: Bearer {{tokenA}}
+
+{ "name": "" }
+
+### 25. Create task with empty title (expect 400)
+POST {{host}}/api/tasks
+Content-Type: {{json}}
+Authorization: Bearer {{tokenA}}
+
+{ "title": "", "categoryId": 3 }
+
+### 26. Create task with invalid status (expect 400)
+POST {{host}}/api/tasks
+Content-Type: {{json}}
+Authorization: Bearer {{tokenA}}
+
+{ "title": "Bad status", "status": "Finished", "categoryId": 3 }
+
+### 27. Create task with out-of-range status number (expect 400)
+POST {{host}}/api/tasks
+Content-Type: {{json}}
+Authorization: Bearer {{tokenA}}
+
+{ "title": "Bad status number", "status": 99, "categoryId": 3 }
+
+### 28. Seed tasks (run 5 times, change title/status/priority) (expect 201)
+POST {{host}}/api/tasks
+Content-Type: {{json}}
+Authorization: Bearer {{tokenA}}
+
+{ "title": "Task 5", "status": "Todo", "priority": "Low", "categoryId": 3 }
+
+### 29. Paginated list (expect 200, items <= 2, totalCount, totalPages)
+GET {{host}}/api/tasks?page=1&pageSize=2
+Authorization: Bearer {{tokenA}}
+
+### 30. Second page (expect 200, next items)
+GET {{host}}/api/tasks?page=2&pageSize=2
+Authorization: Bearer {{tokenA}}
+
+### 31. Filter by status (expect 200, only Done)
+GET {{host}}/api/tasks?status=Done
+Authorization: Bearer {{tokenA}}
+
+### 32. Filter by priority + category (expect 200)
+GET {{host}}/api/tasks?priority=High&categoryId=3
+Authorization: Bearer {{tokenA}}
+
+### 33. Invalid page size (expect 400)
+GET {{host}}/api/tasks?pageSize=1000
+Authorization: Bearer {{tokenA}}
+
+### 34. Invalid status filter (expect 400)
+GET {{host}}/api/tasks?status=Nope
+Authorization: Bearer {{tokenA}}
+
+### 35. Report for A (expect 200, 3 items Todo/InProgress/Done with counts)
+GET {{host}}/api/tasks/report/status
+Authorization: Bearer {{tokenA}}
+
+### 36. Report for B (expect 200, all counts 0 = B does not see A's data)
+GET {{host}}/api/tasks/report/status
+Authorization: Bearer {{tokenB}}
+
+### 37. Report without token (expect 401)
+GET {{host}}/api/tasks/report/status

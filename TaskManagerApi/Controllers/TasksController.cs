@@ -18,11 +18,19 @@ public class TasksController : ApiControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<TaskResponse>>> GetAll()
+    public async Task<ActionResult<PagedResponse<TaskResponse>>> GetAll([FromQuery] TaskQueryParameters query)
     {
-        var tasks = await _taskService.GetMyTasksAsync(CurrentUserId);
+        var tasks = await _taskService.GetMyTasksAsync(CurrentUserId, query);
         return Ok(tasks);
     }
+
+    [HttpGet("report/status")]
+    public async Task<ActionResult<List<TaskStatusReportItem>>> GetStatusReport()
+    {
+        var report = await _taskService.GetStatusReportAsync(CurrentUserId);
+        return Ok(report);
+    }
+
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
