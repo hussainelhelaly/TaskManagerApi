@@ -21,4 +21,5 @@ public class AdminController : ApiControllerBase
         var users = await _userService.GetAllUsersAsync();
         return Ok(users);
     }
+    
 }

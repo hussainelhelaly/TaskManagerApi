@@ -1,8 +1,8 @@
 ﻿@host = https://localhost:7199
 @json = application/json
-@tokenA = PASTE_TOKEN_A_HERE
-@tokenB = PASTE_TOKEN_B_HERE
-@tokenAdmin = PASTE_ADMIN_TOKEN_HERE
+@tokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjMiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWhtZWQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJhaG1lZEB0ZXN0LmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJleHAiOjE3OTc0NTcyMTgsImlzcyI6IlRhc2tNYW5hZ2VyQXBpIiwiYXVkIjoiVGFza01hbmFnZXJBcGlVc2VycyJ9.lhd83VfrRIDv9FB6W5TmkDQWNZp5UT3Y7zNn7ZX4Q8U
+@tokenB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic2FyYSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6InNhcmFAdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJVc2VyIiwiZXhwIjoxNzk3NDU3MjUyLCJpc3MiOiJUYXNrTWFuYWdlckFwaSIsImF1ZCI6IlRhc2tNYW5hZ2VyQXBpVXNlcnMifQ.uHsu9hjG34qGcUyLv53piaXQOTDQ91m7BF7gSmAIBSg
+@tokenAdmin = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjUiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJhZG1pbkB0ZXN0LmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkFkbWluIiwiZXhwIjoxNzk3NDU3NDAwLCJpc3MiOiJUYXNrTWFuYWdlckFwaSIsImF1ZCI6IlRhc2tNYW5hZ2VyQXBpVXNlcnMifQ.CzKeNBbF0d71IjgfiXKIbdAO1Iwjz_szGf89cnsSLSE
 
 ### 1. Register A (expect 201)
 POST {{host}}/api/auth/register
@@ -197,3 +197,36 @@ Authorization: Bearer {{tokenB}}
 
 ### 37. Report without token (expect 401)
 GET {{host}}/api/tasks/report/status
+
+### 38. Timing header (expect 200 + header X-Response-Time-ms in Response Headers)
+GET {{host}}/api/tasks
+Authorization: Bearer {{tokenA}}
+
+### 39. Audit: create category (expect 201 + AUDIT line in server log)
+POST {{host}}/api/categories
+Content-Type: {{json}}
+Authorization: Bearer {{tokenA}}
+
+{ "name": "AuditTest" }
+
+### 40. Audit: delete it (use the id from 39) (expect 204 + AUDIT line)
+DELETE {{host}}/api/categories/4
+Authorization: Bearer {{tokenA}}
+
+### 41. Audit for 403: B reads... then B deletes A's task (use a real A's task id) (expect 403 + AUDIT line with Status: 403)
+DELETE {{host}}/api/tasks/PUT_A_TASK_ID_HERE
+Authorization: Bearer {{tokenB}}
+
+### 42. GET is not audited (expect 200, NO AUDIT line)
+GET {{host}}/api/categories
+Authorization: Bearer {{tokenA}}
+
+### 43. Login is audited as anonymous (expect 200 + AUDIT line with User: anonymous, and no password anywhere)
+POST {{host}}/api/auth/login
+Content-Type: {{json}}
+
+{ "email": "ahmed@test.com", "password": "Pass@1234" }
+
+### 44. Unhandled exception (expect 500 + JSON with generic message + traceId, NO stack trace)
+GET {{host}}/api/admin/test-error
+Authorization: Bearer {{tokenAdmin}}

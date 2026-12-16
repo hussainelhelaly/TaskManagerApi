@@ -7,13 +7,16 @@ using TaskManagerApi.Data;
 using TaskManagerApi.Services;
 using System.Text.Json.Serialization;
 
+using TaskManagerApi.Filters;
+using TaskManagerApi.Middleware;
+
 using TaskManagerApi.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options => options.Filters.Add<AuditActionFilter>())
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
@@ -61,6 +64,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
+app.UseMiddleware<TimingAndErrorHandlingMiddleware>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
