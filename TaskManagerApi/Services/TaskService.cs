@@ -1,4 +1,5 @@
-﻿using TaskManagerApi.DTOs.Requests;
+﻿using TaskManagerApi.Entities.Enums;
+using TaskManagerApi.DTOs.Requests;
 using TaskManagerApi.DTOs.Responses;
 using TaskManagerApi.Entities;
 using TaskManagerApi.Repositories;
@@ -16,10 +17,33 @@ public class TaskService : ITaskService
         _categoryRepository = categoryRepository;
     }
 
-    public async Task<List<TaskResponse>> GetMyTasksAsync(int userId)
+    public async Task<PagedResponse<TaskResponse>> GetMyTasksAsync(int userId, TaskQueryParameters query)
     {
-        var tasks = await _taskRepository.GetByUserIdAsync(userId);
-        return tasks.Select(ToResponse).ToList();
+        var (tasks, totalCount) = await _taskRepository.GetPagedAsync(
+            userId, query.Status, query.Priority, query.CategoryId, query.Page, query.PageSize);
+
+        return new PagedResponse<TaskResponse>
+        {
+            Items = tasks.Select(ToResponse).ToList(),
+            Page = query.Page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)query.PageSize)
+        };
+    }
+
+    public async Task<List<TaskStatusReportItem>> GetStatusReportAsync(int userId)
+    {
+        var counts = await _taskRepository.GetStatusCountsAsync(userId);
+
+        // Return every status, even the ones with zero tasks
+        return Enum.GetValues<TaskItemStatus>()
+            .Select(s => new TaskStatusReportItem
+            {
+                Status = s,
+                Count = counts.GetValueOrDefault(s)
+            })
+            .ToList();
     }
 
     public async Task<ServiceResult<TaskResponse>> GetByIdAsync(int id, int userId)
